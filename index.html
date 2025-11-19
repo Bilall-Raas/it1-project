@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neon Sign-In Wall</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      :root {
+        --bg: #040308;
+        --card: #0d0a1a;
+        --accent: #ff2e63;
+        --accent-2: #08f7fe;
+        --accent-3: #f8d210;
+        --text: #f4f4ff;
+        --muted: #9090b3;
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        background: radial-gradient(circle at top, #1b0f29, #040308 60%);
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+      }
+
+      .glass {
+        width: min(900px, 100%);
+        background: linear-gradient(135deg, rgba(17, 8, 44, 0.9), rgba(9, 6, 25, 0.85));
+        border-radius: 28px;
+        padding: 3.5rem;
+        box-shadow: 0 40px 80px rgba(4, 3, 8, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .glow {
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        filter: blur(120px);
+        opacity: 0.8;
+        border-radius: 50%;
+        z-index: 0;
+      }
+
+      .glow.one {
+        top: -80px;
+        left: -30px;
+        background: var(--accent-2);
+      }
+
+      .glow.two {
+        bottom: -60px;
+        right: -20px;
+        background: var(--accent);
+      }
+
+      header {
+        margin-bottom: 2.5rem;
+        position: relative;
+        z-index: 1;
+      }
+
+      header h1 {
+        margin: 0;
+        font-size: clamp(2.2rem, 4vw, 3.4rem);
+        line-height: 1.1;
+        color: var(--text);
+      }
+
+      header p {
+        margin-top: 1rem;
+        color: var(--muted);
+        max-width: 550px;
+      }
+
+      form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        position: relative;
+        z-index: 1;
+      }
+
+      .input-wrapper {
+        flex: 1;
+        min-width: 220px;
+      }
+
+      label {
+        display: block;
+        font-size: 0.9rem;
+        color: var(--muted);
+        margin-bottom: 0.6rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      input {
+        width: 100%;
+        border: none;
+        border-radius: 16px;
+        padding: 1.1rem 1.3rem;
+        font-size: 1rem;
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+      }
+
+      input:focus {
+        outline: none;
+        box-shadow: inset 0 0 0 2px var(--accent-2), 0 0 10px rgba(8, 247, 254, 0.4);
+      }
+
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+        min-width: 200px;
+      }
+
+      button {
+        border: none;
+        border-radius: 16px;
+        padding: 1rem 1.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        transition: transform 150ms ease, box-shadow 150ms ease;
+        color: var(--text);
+      }
+
+      .primary {
+        background: linear-gradient(135deg, var(--accent), #ff5f8f);
+        box-shadow: 0 15px 35px rgba(255, 46, 99, 0.4);
+      }
+
+      .secondary {
+        background: linear-gradient(135deg, var(--accent-2), #6fffe9);
+        color: #051821;
+        box-shadow: 0 15px 35px rgba(8, 247, 254, 0.3);
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+      }
+
+      button:active {
+        transform: translateY(2px);
+      }
+
+      .message {
+        margin-top: 1rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+
+      .message.error {
+        color: var(--accent-3);
+      }
+
+      .message.success {
+        color: var(--accent-2);
+      }
+
+      .list-card {
+        margin-top: 2.6rem;
+        border-radius: 22px;
+        background: rgba(8, 5, 17, 0.6);
+        padding: 2rem;
+        position: relative;
+        z-index: 1;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+      }
+
+      .list-card h2 {
+        margin: 0 0 1.2rem;
+        font-size: 1.2rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+      }
+
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 0.7rem;
+      }
+
+      li {
+        padding: 0.9rem 1.2rem;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.04);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      }
+
+      .empty-state {
+        color: var(--muted);
+        font-style: italic;
+      }
+
+      @media (max-width: 640px) {
+        .glass {
+          padding: 2.5rem;
+        }
+        form {
+          flex-direction: column;
+        }
+        .actions {
+          flex-direction: row;
+        }
+        .actions button {
+          flex: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="glass">
+      <span class="glow one"></span>
+      <span class="glow two"></span>
+      <header>
+        <h1>Neon Wall of Members</h1>
+        <p>Drop your nickname and join the wall. Try the list button to reveal everyone already glowing on the board.</p>
+      </header>
+
+      <form id="sign-form">
+        <div class="input-wrapper">
+          <label for="username">Username</label>
+          <input id="username" name="username" placeholder="e.g. NeonKnight" autocomplete="off" />
+        </div>
+        <div class="actions">
+          <button type="submit" class="primary">Sign me in</button>
+          <button type="button" id="show-all" class="secondary">Show all members</button>
+        </div>
+      </form>
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+
+      <section class="list-card">
+        <h2>Active Members</h2>
+        <ul id="user-list">
+          <li class="empty-state">No one has signed in yet.</li>
+        </ul>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById("sign-form");
+      const usernameInput = document.getElementById("username");
+      const message = document.getElementById("message");
+      const list = document.getElementById("user-list");
+      const showAllBtn = document.getElementById("show-all");
+
+      const state = {
+        users: []
+      };
+
+      function setMessage(text, variant = "success") {
+        message.textContent = text;
+        message.className = `message ${variant}`;
+      }
+
+      function renderList() {
+        list.innerHTML = "";
+        if (state.users.length === 0) {
+          list.innerHTML = '<li class="empty-state">No one has signed in yet.</li>';
+          return;
+        }
+        state.users
+          .slice()
+          .sort((a, b) => a.username.localeCompare(b.username))
+          .forEach((user) => {
+            const li = document.createElement("li");
+            li.textContent = user.username;
+            list.appendChild(li);
+          });
+      }
+
+      async function fetchUsers() {
+        try {
+          const response = await fetch("/api/users");
+          if (!response.ok) {
+            throw new Error("Failed to fetch users");
+          }
+          state.users = await response.json();
+          renderList();
+        } catch (error) {
+          console.error(error);
+          setMessage("Could not load members. Is the backend running?", "error");
+        }
+      }
+
+      async function addUser(rawName) {
+        try {
+          const response = await fetch("/api/users", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ username: rawName })
+          });
+
+          if (response.status === 409) {
+            setMessage(`The username "${rawName}" already shines on the wall.`, "error");
+            return;
+          }
+
+          if (!response.ok) {
+            throw new Error("Failed to add user");
+          }
+
+          const created = await response.json();
+          state.users.push(created);
+          renderList();
+          setMessage(`Welcome, ${created.username}! You are glowing now.`);
+        } catch (error) {
+          console.error(error);
+          setMessage("Could not sign you in. Please try again.", "error");
+        }
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const rawName = usernameInput.value.trim();
+        if (!rawName) {
+          setMessage("Pick a username before signing in.", "error");
+          return;
+        }
+        usernameInput.value = "";
+        addUser(rawName);
+      });
+
+      showAllBtn.addEventListener("click", () => {
+        if (state.users.length === 0) {
+          setMessage("Still waiting for the first glow!", "error");
+        } else {
+          setMessage("Showing the current neon crew.");
+        }
+        fetchUsers();
+      });
+
+      fetchUsers();
+    </script>
+  </body>
+</html>
+
